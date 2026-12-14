@@ -81,14 +81,14 @@ jobs:
           ref: ${{ github.event.inputs.commit_id || github.ref }}
           submodules: recursive
 
-#      - name: Install Dependencies
-#        run: |
-#          brew install ldid dpkg make wget unzip jq pipx meson ninja gnu-sed autoconf automake libtool pkgconf pngquant
       - name: Install Dependencies
         run: |
           # The runner may already contain Python 3.15 executables.
-          rm -f /usr/local/bin/idle3.15
-          brew install ldid dpkg make wget unzip jq pipx meson ninja gnu-sed autoconf automake libtool pkgconf pngquant
+          rm -f /usr/local/bin/{idle3.15,pip3.15,pydoc3.15,python3.15,python3.15-config}
+          if ! brew install ldid dpkg make wget unzip jq pipx meson ninja gnu-sed autoconf automake libtool pkgconf pngquant; then
+            brew link --overwrite python@3.15
+            brew install ldid dpkg make wget unzip jq pipx meson ninja gnu-sed autoconf automake libtool pkgconf pngquant
+          fi
           
       - name: Set PATH
         run: echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
