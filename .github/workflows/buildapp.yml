@@ -84,7 +84,7 @@ jobs:
       - name: Install Dependencies
         run: |
           # The runner may already contain Python 3.15 executables.
-          rm -f /usr/local/bin/{idle3.15,pip3.15,pydoc3.15,python3.15,python3.15-config}
+          # rm -f /usr/local/bin/{idle3.15,pip3.15,pydoc3.15,python3.15,python3.15-config}
           if ! brew install ldid dpkg make wget unzip jq pipx meson ninja gnu-sed autoconf automake libtool pkgconf pngquant; then
             brew link --overwrite python@3.15
             brew install ldid dpkg make wget unzip jq pipx meson ninja gnu-sed autoconf automake libtool pkgconf pngquant
@@ -149,8 +149,20 @@ jobs:
 
       - name: Install cyan and tbd
         run: |
-          pipx install https://github.com/asdfzxcvbn/pyzule-rw/archive/main.zip
-          wget --quiet "https://github.com/inoahdev/tbd/releases/download/2.2/tbd-mac" -O /usr/local/bin/tbd
+          brew install python@3.13
+          PYTHON="$(brew --prefix python@3.13)/bin/python3.13"
+          CYAN_VENV="$RUNNER_TEMP/cyan-venv"
+
+          "$PYTHON" -m venv "$CYAN_VENV"
+          "$CYAN_VENV/bin/python" -m pip install --upgrade pip
+          "$CYAN_VENV/bin/python" -m pip install \
+            "https://github.com/asdfzxcvbn/pyzule-rw/archive/main.zip"
+
+          echo "$CYAN_VENV/bin" >> "$GITHUB_PATH"
+
+          wget --quiet \
+            "https://github.com/inoahdev/tbd/releases/download/2.2/tbd-mac" \
+            -O /usr/local/bin/tbd
           chmod +x /usr/local/bin/tbd
 
       - name: Hash YT ipa url
