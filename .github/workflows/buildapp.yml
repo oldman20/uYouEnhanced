@@ -149,8 +149,13 @@ jobs:
 
       - name: Install cyan and tbd
         run: |
-          brew install python@3.13
-          PYTHON="$(brew --prefix python@3.13)/bin/python3.13"
+          PYTHON_FORMULA="python@3.15"
+          if ! brew install "$PYTHON_FORMULA"; then
+            brew link --overwrite "$PYTHON_FORMULA"
+            brew install "$PYTHON_FORMULA"
+          fi
+          PYTHON="$(brew --prefix "$PYTHON_FORMULA")/bin/python3.15"
+          test -x "$PYTHON"
           CYAN_VENV="$RUNNER_TEMP/cyan-venv"
 
           "$PYTHON" -m venv "$CYAN_VENV"
